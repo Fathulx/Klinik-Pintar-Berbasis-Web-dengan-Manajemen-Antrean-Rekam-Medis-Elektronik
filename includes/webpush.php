@@ -238,7 +238,7 @@ function _webpush_transport_curl($url, array $header, $body)
 // Mengirim notifikasi ke semua perangkat milik user. Perangkat yang sudah
 // berhenti berlangganan (404/410) dihapus. Mengembalikan jumlah yang berhasil.
 // Tidak pernah melempar: kegagalan push tidak boleh menggagalkan aksi utama.
-function kirim_push_ke_user(PDO $pdo, $userId, $judul, $pesan, $tautan = null, array $kunci = null, callable $transport = null)
+function kirim_push_ke_user(PDO $pdo, $userId, $judul, $pesan, $tautan = null, ?array $kunci = null, ?callable $transport = null)
 {
     $kunci = $kunci === null ? webpush_kunci_konfigurasi() : $kunci;
     if ($kunci['publik'] === '' || $kunci['privat'] === '' || $kunci['subjek'] === '') {
