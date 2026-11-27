@@ -62,6 +62,22 @@ function usia_tahun($tanggalLahir, $padaTanggal)
     return (int) date_diff(date_create($tanggalLahir), date_create($padaTanggal))->y;
 }
 
+// Pesan galat untuk tanggal lahir (Y-m-d), atau null bila sah.
+function validasi_tanggal_lahir($tgl, $hariIni)
+{
+    $d = DateTime::createFromFormat('!Y-m-d', (string) $tgl);
+    if (!$d || $d->format('Y-m-d') !== $tgl) {
+        return 'Isi tanggal lahir yang benar.';
+    }
+    if ($tgl > $hariIni) {
+        return 'Tanggal lahir tidak boleh di masa depan.';
+    }
+    if (usia_tahun($tgl, $hariIni) > 120) {
+        return 'Periksa lagi tahun lahirnya.';
+    }
+    return null;
+}
+
 function pesan_field($err, $kunci)
 {
     return isset($err[$kunci])

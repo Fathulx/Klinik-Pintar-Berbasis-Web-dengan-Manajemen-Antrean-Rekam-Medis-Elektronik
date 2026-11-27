@@ -51,6 +51,16 @@ function test_ikon_poli_dan_menu()
     }
 }
 
+function test_validasi_tanggal_lahir()
+{
+    sama(null, validasi_tanggal_lahir('1994-03-12', '2026-11-27'), 'sah');
+    sama(null, validasi_tanggal_lahir('2026-11-27', '2026-11-27'), 'bayi lahir hari ini');
+    cek(validasi_tanggal_lahir('', '2026-11-27') !== null, 'kosong ditolak');
+    cek(validasi_tanggal_lahir('2026-02-30', '2026-11-27') !== null, 'tanggal tidak ada');
+    cek(validasi_tanggal_lahir('2026-12-01', '2026-11-27') !== null, 'masa depan ditolak');
+    cek(validasi_tanggal_lahir('1880-01-01', '2026-11-27') !== null, 'lebih dari 120 tahun');
+}
+
 function test_usia_dihitung_pada_tanggal_kunjungan()
 {
     sama(32, usia_tahun('1994-03-12', '2026-11-14'), 'sudah lewat ulang tahun');
