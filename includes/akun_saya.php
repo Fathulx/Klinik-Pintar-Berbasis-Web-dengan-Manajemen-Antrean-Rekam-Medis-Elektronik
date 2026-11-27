@@ -20,6 +20,17 @@ function inisial_nama($nama)
     return $hasil;
 }
 
+// Pasien mengubah data dirinya. Mengembalikan galat per kolom; kosong bila tersimpan.
+function perbarui_data_pasien(PDO $pdo, $userId, $noHp, $jenisKelamin, $tanggalLahir, $hariIni)
+{
+    $err = validasi_data_pasien($noHp, $jenisKelamin, $tanggalLahir, $hariIni);
+    if (!$err) {
+        $pdo->prepare('UPDATE pasien SET no_hp = ?, jenis_kelamin = ?, tanggal_lahir = ? WHERE user_id = ?')
+            ->execute([$noHp === '' ? null : $noHp, $jenisKelamin, $tanggalLahir, (int) $userId]);
+    }
+    return $err;
+}
+
 // Detail akun: nama, email, peran, dan rincian sesuai peran.
 // $hariIni (Y-m-d) dipakai untuk menghitung usia pasien.
 function detail_akun(PDO $pdo, $userId, $hariIni = null)

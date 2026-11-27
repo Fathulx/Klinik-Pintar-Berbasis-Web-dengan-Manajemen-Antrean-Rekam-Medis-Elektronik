@@ -25,16 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL) || strlen($old['email']) > 120) {
         $err['email'] = 'Format email tidak valid.';
     }
-    if ($old['no_hp'] !== '' && !preg_match('/^[0-9+]{8,15}$/', $old['no_hp'])) {
-        $err['no_hp'] = 'Nomor HP harus 8 sampai 15 digit.';
-    }
-    if (!in_array($old['jenis_kelamin'], ['L', 'P'], true)) {
-        $err['jenis_kelamin'] = 'Pilih jenis kelamin.';
-    }
-    $errLahir = validasi_tanggal_lahir($old['tanggal_lahir'], date('Y-m-d'));
-    if ($errLahir) {
-        $err['tanggal_lahir'] = $errLahir;
-    }
+    $err += validasi_data_pasien($old['no_hp'], $old['jenis_kelamin'], $old['tanggal_lahir'], date('Y-m-d'));
     $errPw = validasi_password($pw);
     if ($errPw) {
         $err['password'] = $errPw;

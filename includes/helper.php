@@ -78,6 +78,24 @@ function validasi_tanggal_lahir($tgl, $hariIni)
     return null;
 }
 
+// Cek data diri pasien (dipakai form daftar dan form ubah data).
+// Mengembalikan galat per kolom; kosong bila semua sah. No. HP boleh kosong.
+function validasi_data_pasien($noHp, $jenisKelamin, $tanggalLahir, $hariIni)
+{
+    $err = [];
+    if ($noHp !== '' && !preg_match('/^[0-9+]{8,15}$/', $noHp)) {
+        $err['no_hp'] = 'Nomor HP harus 8 sampai 15 digit.';
+    }
+    if (!in_array($jenisKelamin, ['L', 'P'], true)) {
+        $err['jenis_kelamin'] = 'Pilih jenis kelamin.';
+    }
+    $errLahir = validasi_tanggal_lahir($tanggalLahir, $hariIni);
+    if ($errLahir) {
+        $err['tanggal_lahir'] = $errLahir;
+    }
+    return $err;
+}
+
 function pesan_field($err, $kunci)
 {
     return isset($err[$kunci])

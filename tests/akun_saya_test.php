@@ -25,6 +25,21 @@ function test_detail_akun_pasien()
     sama(['No. HP' => '081234', 'Jenis kelamin' => 'Perempuan', 'Tanggal lahir' => '12/03/1994 (32 tahun)'], $a['rincian'], 'rincian pasien');
 }
 
+function test_pasien_mengisi_data_diri()
+{
+    $pdo = test_pdo();
+    $id = buat_user_uji($pdo, 'user');
+
+    $err = perbarui_data_pasien($pdo, $id, 'abc', 'X', '2030-01-01', '2026-11-27');
+    sama(['no_hp', 'jenis_kelamin', 'tanggal_lahir'], array_keys($err), 'semua isian salah ditolak');
+
+    sama([], perbarui_data_pasien($pdo, $id, '', 'L', '1990-07-01', '2026-11-27'), 'sah, HP boleh kosong');
+    $a = detail_akun($pdo, $id, '2026-11-27');
+    sama('Laki-laki', $a['rincian']['Jenis kelamin'], 'jenis kelamin tersimpan');
+    sama('01/07/1990 (36 tahun)', $a['rincian']['Tanggal lahir'], 'tanggal lahir tersimpan');
+    sama('Belum diisi', $a['rincian']['No. HP'], 'HP kosong');
+}
+
 function test_detail_akun_dokter()
 {
     $pdo = test_pdo();

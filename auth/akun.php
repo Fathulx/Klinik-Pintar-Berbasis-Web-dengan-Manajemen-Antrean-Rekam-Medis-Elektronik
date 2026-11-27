@@ -3,7 +3,29 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/akun_saya.php';
 
 $user  = require_login();
-$akun  = detail_akun(db(), $user['id']);
+$pdo   = db();
+$err   = [];
+
+// pasien bisa melengkapi/mengubah data dirinya sendiri
+$diri = null;
+if ($user['role'] === 'user') {
+    $st = $pdo->prepare('SELECT no_hp, jenis_kelamin, tanggal_lahir FROM pasien WHERE user_id = ?');
+    $st->execute([$user['id']]);
+    $diri = $st->fetch() ?: ['no_hp' => null, 'jenis_kelamin' => null, 'tanggal_lahir' => null];
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        csrf_verify();
+        $diri = ['no_hp' => post('no_hp'), 'jenis_kelamin' => post('jenis_kelamin'), 'tanggal_lahir' => post('tanggal_lahir')];
+        $err = perbarui_data_pasien($pdo, $user['id'], $diri['no_hp'], $diri['jenis_kelamin'], $diri['tanggal_lahir'], date('Y-m-d'));
+        if (!$err) {
+            catat_log('ubah_data_diri');
+            set_flash('Data diri tersimpan.');
+            redirect('auth/akun.php');
+        }
+    }
+}
+
+$akun  = detail_akun($pdo, $user['id']);
 $judul = 'Akun Saya';
 $aktif = 'auth/akun.php';
 require __DIR__ . '/../includes/panel_start.php';
@@ -50,5 +72,41 @@ require __DIR__ . '/../includes/panel_start.php';
       </form>
     </div>
   </section>
+
+  <?php if ($diri !== null): ?>
+    <?php $kelasInput = 'mt-1 w-full border border-garis bg-white px-3 py-2.5 text-base focus:border-klinik focus:outline-none focus:ring-1 focus:ring-klinik'; ?>
+    <section id="data-diri" class="akun-panel lg:col-span-2" aria-labelledby="judul-diri">
+      <h2 id="judul-diri" class="font-serif text-xl font-bold">Ubah data diri</h2>
+      <p class="mt-1 text-sm text-ink/70">Dokter memakai data ini saat memeriksa. Umur dihitung dari tanggal lahir.</p>
+      <form method="post" class="mt-4 grid gap-4 md:grid-cols-3" novalidate>
+        <?= csrf_field() ?>
+        <fieldset>
+          <legend class="block text-sm font-medium">Jenis kelamin</legend>
+          <div class="mt-2 flex gap-6">
+            <?php foreach (['L' => 'Laki-laki', 'P' => 'Perempuan'] as $k => $label): ?>
+              <label class="flex items-center gap-2">
+                <input type="radio" name="jenis_kelamin" value="<?= $k ?>" <?= $diri['jenis_kelamin'] === $k ? 'checked' : '' ?>>
+                <?= $label ?>
+              </label>
+            <?php endforeach; ?>
+          </div>
+          <?= pesan_field($err, 'jenis_kelamin') ?>
+        </fieldset>
+        <div>
+          <label class="block text-sm font-medium" for="tanggal_lahir">Tanggal lahir</label>
+          <input id="tanggal_lahir" name="tanggal_lahir" type="date" max="<?= date('Y-m-d') ?>" value="<?= e($diri['tanggal_lahir']) ?>" class="<?= $kelasInput ?>">
+          <?= pesan_field($err, 'tanggal_lahir') ?>
+        </div>
+        <div>
+          <label class="block text-sm font-medium" for="no_hp">Nomor HP <span class="text-ink/50">(opsional)</span></label>
+          <input id="no_hp" name="no_hp" value="<?= e($diri['no_hp']) ?>" class="<?= $kelasInput ?>">
+          <?= pesan_field($err, 'no_hp') ?>
+        </div>
+        <div class="md:col-span-3">
+          <button class="bg-klinik px-4 py-2.5 font-semibold text-white">Simpan data diri</button>
+        </div>
+      </form>
+    </section>
+  <?php endif; ?>
 </div>
 <?php require __DIR__ . '/../includes/panel_end.php'; ?>
