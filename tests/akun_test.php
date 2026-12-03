@@ -1,4 +1,21 @@
 <?php
+// Hitungan gagal ditambah langsung di database (bukan baca-tambah-tulis),
+// supaya tebakan yang dikirim bersamaan tetap terhitung semua.
+function test_login_gagal_kelima_mengunci_akun()
+{
+    $pdo = test_pdo();
+    $id = buat_user_uji($pdo, 'admin');
+    for ($i = 1; $i <= 4; $i++) {
+        sama(false, catat_login_gagal($pdo, $id), "gagal ke-$i belum terkunci");
+    }
+    sama(true, catat_login_gagal($pdo, $id), 'gagal ke-5 mengunci');
+    $st = $pdo->prepare('SELECT login_gagal, terkunci_hingga FROM users WHERE id = ?');
+    $st->execute([$id]);
+    $u = $st->fetch();
+    sama('0', (string) $u['login_gagal'], 'hitungan direset setelah dikunci');
+    cek(strtotime($u['terkunci_hingga']) > time() + 800, 'terkunci sekitar 15 menit');
+}
+
 require_once __DIR__ . '/../includes/akun.php';
 
 function test_atur_password_sementara()

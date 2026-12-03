@@ -1,13 +1,11 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/antrean.php';
+require_once __DIR__ . '/../includes/akun.php';
 
 if (user_login()) {
     redirect(dashboard_path($_SESSION['user']['role']));
 }
-
-define('MAKS_GAGAL', 5);
-define('DURASI_KUNCI', 900); // 15 menit
 
 $error = '';
 $email = '';
@@ -31,14 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($user['terkunci_hingga'] && strtotime($user['terkunci_hingga']) > time()) {
         $error = 'Terlalu banyak percobaan gagal. Coba lagi beberapa menit lagi.';
     } elseif (!password_verify($password, $user['password'])) {
-        $gagal = (int) $user['login_gagal'] + 1;
-        if ($gagal >= MAKS_GAGAL) {
-            $pdo->prepare('UPDATE users SET login_gagal = 0, terkunci_hingga = ? WHERE id = ?')
-                ->execute([date('Y-m-d H:i:s', time() + DURASI_KUNCI), $user['id']]);
+        if (catat_login_gagal($pdo, $user['id'])) {
             catat_log('akun_terkunci', null, $user['id']);
-        } else {
-            $pdo->prepare('UPDATE users SET login_gagal = ? WHERE id = ?')
-                ->execute([$gagal, $user['id']]);
         }
         catat_log('login_gagal', null, $user['id']);
         $error = $pesanGagal;
