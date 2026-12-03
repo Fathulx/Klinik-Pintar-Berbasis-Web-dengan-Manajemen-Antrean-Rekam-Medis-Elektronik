@@ -144,3 +144,14 @@ function badge_status($status)
     }
     return '<span class="status-badge ' . $kelas . '">' . e($status) . '</span>';
 }
+// Sidik hash password disimpan di sesi. Bila password diganti (sendiri,
+// lupa password, atau direset admin), sesi di perangkat lain jadi tidak sah.
+function sidik_password($hash)
+{
+    return hash('sha256', $hash);
+}
+
+function sesi_masih_sah(array $sesi, $hashDb)
+{
+    return isset($sesi['sidik']) && hash_equals($sesi['sidik'], sidik_password($hashDb));
+}

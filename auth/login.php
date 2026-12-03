@@ -40,14 +40,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo->prepare('UPDATE users SET login_gagal = 0, terkunci_hingga = NULL WHERE id = ?')
             ->execute([$user['id']]);
         if (password_needs_rehash($user['password'], PASSWORD_DEFAULT)) {
+            $user['password'] = password_hash($password, PASSWORD_DEFAULT);
             $pdo->prepare('UPDATE users SET password = ? WHERE id = ?')
-                ->execute([password_hash($password, PASSWORD_DEFAULT), $user['id']]);
+                ->execute([$user['password'], $user['id']]);
         }
         session_regenerate_id(true);
         $_SESSION['user'] = [
-            'id'   => (int) $user['id'],
-            'nama' => $user['nama'],
-            'role' => $user['role'],
+            'id'    => (int) $user['id'],
+            'nama'  => $user['nama'],
+            'role'  => $user['role'],
+            'sidik' => sidik_password($user['password']),
         ];
         catat_log('login', null, $user['id']);
         redirect(dashboard_path($user['role']));

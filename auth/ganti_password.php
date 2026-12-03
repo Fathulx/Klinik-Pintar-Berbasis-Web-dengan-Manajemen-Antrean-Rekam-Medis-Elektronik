@@ -27,9 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$err) {
+        $hashBaru = password_hash($baru, PASSWORD_DEFAULT);
         db()->prepare('UPDATE users SET password = ?, wajib_ganti_password = 0 WHERE id = ?')
-            ->execute([password_hash($baru, PASSWORD_DEFAULT), $user['id']]);
+            ->execute([$hashBaru, $user['id']]);
         session_regenerate_id(true);
+        // perangkat ini tetap masuk; perangkat lain keluar sendiri
+        $_SESSION['user']['sidik'] = sidik_password($hashBaru);
         catat_log('ganti_password');
         set_flash('Password berhasil diubah.');
         // dari halaman akun kembali ke sana; setelah password sementara ke dashboard

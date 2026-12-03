@@ -37,3 +37,16 @@ function test_halaman_biasa_memperpanjang_sesi()
     list($nilai, $mentah) = _last_activity_setelah_require(false);
     cek(abs($nilai - time()) <= 2, 'last_activity harus diperbarui: ' . $mentah);
 }
+
+
+// Ganti password (sendiri, lupa password, atau direset admin) membuat
+// sesi lama tidak sah lagi; sesi lama tanpa sidik juga ditolak.
+function test_sesi_tidak_sah_setelah_password_diganti()
+{
+    $lama = password_hash('Lama12345', PASSWORD_DEFAULT);
+    $baru = password_hash('Baru12345', PASSWORD_DEFAULT);
+    $sesi = ['id' => 1, 'sidik' => sidik_password($lama)];
+    sama(true, sesi_masih_sah($sesi, $lama), 'password sama: sesi sah');
+    sama(false, sesi_masih_sah($sesi, $baru), 'password diganti: sesi keluar');
+    sama(false, sesi_masih_sah(['id' => 1], $lama), 'sesi tanpa sidik ditolak');
+}

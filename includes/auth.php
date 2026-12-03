@@ -49,13 +49,16 @@ function require_login()
         redirect('auth/login.php');
     }
     $st = db()->prepare(
-        'SELECT id, nama, role, status, wajib_ganti_password FROM users WHERE id = ?'
+        'SELECT id, nama, role, status, password, wajib_ganti_password FROM users WHERE id = ?'
     );
     $st->execute([$sesi['id']]);
     $baris = $st->fetch();
 
     if (!$baris || $baris['status'] !== 'aktif') {
         paksa_keluar('Akun Anda tidak aktif. Hubungi admin.');
+    }
+    if (!sesi_masih_sah($sesi, $baris['password'])) {
+        paksa_keluar('Password akun sudah diganti. Silakan masuk lagi.');
     }
 
     $user = [
