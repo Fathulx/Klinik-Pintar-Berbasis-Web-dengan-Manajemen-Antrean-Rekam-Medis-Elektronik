@@ -136,7 +136,7 @@ function buat_reservasi($pdo, $pasienId, $jadwalId, $tanggal)
         return ['ok' => false, 'pesan' => $pesan];
     };
 
-    if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $tanggal, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+    if (!tanggal_valid($tanggal)) {
         return $ok('Tanggal tidak valid.');
     }
     $hariIni = date('Y-m-d');
