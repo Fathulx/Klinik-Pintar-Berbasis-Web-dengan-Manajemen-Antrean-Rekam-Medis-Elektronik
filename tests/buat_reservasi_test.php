@@ -51,3 +51,27 @@ function test_buat_reservasi_menolak_input_salah()
     $h = buat_reservasi($pdo, $lain, $jadwal, _besok());
     sama('Jadwal ini sedang tidak tersedia.', $h['pesan'], 'jadwal nonaktif');
 }
+
+// Dua dokter di poli yang sama pada hari yang sama tidak boleh memberi
+// nomor kembar (sama-sama U-01): nomor dihitung per poli per tanggal.
+function test_buat_reservasi_nomor_unik_per_poli()
+{
+    $pdo = test_pdo();
+    $a = buat_reservasi_uji($pdo, _besok(), '08:00', []);
+    $poli = $pdo->query('SELECT d.poli_id FROM jadwal_dokter j JOIN dokter d ON d.id = j.dokter_id WHERE j.id = ' . $a['jadwal_id'])->fetchColumn();
+    $pdo->prepare('INSERT INTO dokter (user_id, poli_id, no_str) VALUES (?, ?, ?)')
+        ->execute([buat_user_uji($pdo, 'dokter'), $poli, 'STR-UJI-KEDUA']);
+    $pdo->prepare("INSERT INTO jadwal_dokter (dokter_id, hari, jam_mulai, jam_selesai, kuota) VALUES (?, ?, '13:00', '17:00', 20)")
+        ->execute([$pdo->lastInsertId(), hari_dari_tanggal(_besok())]);
+    $jadwalB = (int) $pdo->lastInsertId();
+
+    $pasien = function () use ($pdo) { return pasien_id_dari_user($pdo, buat_user_uji($pdo, 'user')); };
+    $k1 = buat_reservasi($pdo, $pasien(), $a['jadwal_id'], _besok());
+    $k2 = buat_reservasi($pdo, $pasien(), $jadwalB, _besok());
+    $k3 = buat_reservasi($pdo, $pasien(), $a['jadwal_id'], _besok());
+    sama(['U-01', 'U-02', 'U-03'], [$k1['kode'], $k2['kode'], $k3['kode']], 'nomor lanjut lintas dokter satu poli');
+
+    $st = $pdo->prepare('SELECT di_depan FROM (SELECT r.id, (SELECT COUNT(*) FROM reservasi r2 WHERE r2.jadwal_id = r.jadwal_id AND r2.tanggal = r.tanggal AND r2.no_antrean < r.no_antrean) AS di_depan FROM reservasi r) x WHERE id = ?');
+    $st->execute([$k3['id']]);
+    sama('1', (string) $st->fetchColumn(), 'antrean di depan tetap per dokter');
+}

@@ -156,7 +156,7 @@ function buat_reservasi($pdo, $pasienId, $jadwalId, $tanggal)
 
         $st = $pdo->prepare(
             'SELECT j.dokter_id, j.hari, j.jam_selesai, j.kuota, j.aktif,
-                    u.status AS status_dokter, p.nama_poli
+                    u.status AS status_dokter, p.nama_poli, d.poli_id
              FROM jadwal_dokter j
              JOIN dokter d ON d.id = j.dokter_id
              JOIN users u ON u.id = d.user_id
@@ -191,17 +191,28 @@ function buat_reservasi($pdo, $pasienId, $jadwalId, $tanggal)
         }
 
         $hit = $pdo->prepare(
-            "SELECT COALESCE(SUM(status <> 'batal'), 0) AS terisi, COALESCE(MAX(no_antrean), 0) AS terakhir
-             FROM reservasi WHERE jadwal_id = ? AND tanggal = ?"
+            "SELECT COALESCE(SUM(status <> 'batal'), 0) FROM reservasi WHERE jadwal_id = ? AND tanggal = ?"
         );
         $hit->execute([$jadwalId, $tanggal]);
-        $h = $hit->fetch();
-        if ((int) $h['terisi'] >= (int) $j['kuota']) {
+        if ((int) $hit->fetchColumn() >= (int) $j['kuota']) {
             $pdo->rollBack();
             return $ok('Kuota pada jadwal ini sudah penuh.');
         }
 
-        $no = (int) $h['terakhir'] + 1;
+        // Nomor dihitung per poli per tanggal agar dua dokter satu poli tidak
+        // sama-sama memberi U-01. Baris poli dikunci supaya pemesan bersamaan
+        // pada dokter berbeda tidak mendapat nomor yang sama.
+        $kunciPoli = $pdo->prepare('SELECT id FROM poli WHERE id = ? FOR UPDATE');
+        $kunciPoli->execute([$j['poli_id']]);
+        $kunciPoli->fetchColumn();
+        $akhir = $pdo->prepare(
+            'SELECT COALESCE(MAX(r.no_antrean), 0) FROM reservasi r
+             JOIN jadwal_dokter jj ON jj.id = r.jadwal_id
+             JOIN dokter dd ON dd.id = jj.dokter_id
+             WHERE dd.poli_id = ? AND r.tanggal = ?'
+        );
+        $akhir->execute([$j['poli_id'], $tanggal]);
+        $no = (int) $akhir->fetchColumn() + 1;
         $pdo->prepare(
             'INSERT INTO reservasi (pasien_id, jadwal_id, tanggal, no_antrean) VALUES (?, ?, ?, ?)'
         )->execute([$pasienId, $jadwalId, $tanggal, $no]);

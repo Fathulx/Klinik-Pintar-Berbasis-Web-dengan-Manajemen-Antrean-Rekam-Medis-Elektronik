@@ -183,7 +183,15 @@ function isi_data_demo(PDO $pdo, $hariIni = null, $hariMundur = 28, $hariMaju = 
 
     $insUser = $pdo->prepare("INSERT INTO users (nama, email, password, role) VALUES (?, ?, ?, 'user')");
     $insPasien = $pdo->prepare('INSERT INTO pasien (user_id, no_hp, jenis_kelamin, tanggal_lahir) VALUES (?, ?, ?, ?)');
-    $infoSlot = $pdo->prepare('SELECT COUNT(*) AS n, COALESCE(MAX(no_antrean), 0) AS maks FROM reservasi WHERE jadwal_id = ? AND tanggal = ?');
+    // kuota per jadwal, nomor per poli (sama seperti buat_reservasi)
+    $infoSlot = $pdo->prepare(
+        'SELECT (SELECT COUNT(*) FROM reservasi WHERE jadwal_id = ? AND tanggal = ?) AS n,
+                (SELECT COALESCE(MAX(r.no_antrean), 0) FROM reservasi r
+                  JOIN jadwal_dokter jj ON jj.id = r.jadwal_id
+                  JOIN dokter dd ON dd.id = jj.dokter_id
+                  WHERE r.tanggal = ? AND dd.poli_id =
+                    (SELECT d.poli_id FROM jadwal_dokter j2 JOIN dokter d ON d.id = j2.dokter_id WHERE j2.id = ?)) AS maks'
+    );
     $insRes = $pdo->prepare(
         'INSERT INTO reservasi (pasien_id, jadwal_id, tanggal, no_antrean, status, notif_dekat_at, notif_di_depan)
          VALUES (?, ?, ?, ?, ?, ?, ?)'
@@ -219,7 +227,7 @@ function isi_data_demo(PDO $pdo, $hariIni = null, $hariMundur = 28, $hariMaju = 
                 if ($j['hari'] !== $hari) {
                     continue;
                 }
-                $infoSlot->execute([$j['id'], $tanggal]);
+                $infoSlot->execute([$j['id'], $tanggal, $tanggal, $j['id']]);
                 $slot = $infoSlot->fetch();
                 $sisaKuota = (int) $j['kuota'] - (int) $slot['n'];
 
