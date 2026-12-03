@@ -149,6 +149,15 @@ Hanya akun **pasien** yang dapat mereset lewat email. Password dokter direset
 oleh Admin, password admin oleh Super Admin, dan Super Admin oleh Super Admin
 lain atau lewat skrip `php tools/reset_superadmin.php` di server.
 
+## Tampilan (Tailwind)
+
+CSS Tailwind sudah dibuat ke `assets/tailwind.css`, jadi situs tidak butuh CDN.
+Setelah menambah atau mengubah kelas Tailwind di PHP/JS, buat ulang (butuh Node.js):
+
+```powershell
+npx tailwindcss@3.4.17 -c tailwind.config.js -o assets/tailwind.css --minify
+```
+
 ## Menjalankan test
 
 Test memakai database terpisah `klinik_pintar_test` yang dibuat ulang otomatis
