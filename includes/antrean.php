@@ -21,9 +21,27 @@ function tanggal_indonesia($ymd)
         . $bulan[(int) date('n', $t)] . ' ' . date('Y', $t);
 }
 
+function huruf_poli($namaPoli)
+{
+    return mb_strtoupper(mb_substr(trim($namaPoli), 0, 1));
+}
+
 function kode_antrean($namaPoli, $no)
 {
-    return strtoupper(mb_substr($namaPoli, 0, 1)) . '-' . str_pad((string) $no, 2, '0', STR_PAD_LEFT);
+    return huruf_poli($namaPoli) . '-' . str_pad((string) $no, 2, '0', STR_PAD_LEFT);
+}
+
+// Nama poli lain yang berhuruf awal sama (kode antreannya akan kembar), atau null.
+function poli_huruf_sama(PDO $pdo, $namaPoli, $kecualiId = 0)
+{
+    $st = $pdo->prepare('SELECT nama_poli FROM poli WHERE id <> ?');
+    $st->execute([(int) $kecualiId]);
+    foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $nama) {
+        if (huruf_poli($nama) === huruf_poli($namaPoli)) {
+            return $nama;
+        }
+    }
+    return null;
 }
 
 function perkiraan_jam($jamMulai, $diDepan)

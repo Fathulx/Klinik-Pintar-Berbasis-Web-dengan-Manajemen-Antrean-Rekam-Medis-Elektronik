@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/antrean.php';
 
 $user = require_role('super_admin');
 $pdo  = db();
@@ -37,6 +38,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $cek->execute([$edit['nama_poli'], $edit['id']]);
             if ($cek->fetchColumn()) {
                 $err['nama_poli'] = 'Nama poli sudah ada.';
+            } elseif ($sama = poli_huruf_sama($pdo, $edit['nama_poli'], $edit['id'])) {
+                $err['nama_poli'] = 'Huruf awal "' . huruf_poli($edit['nama_poli']) . '" sudah dipakai poli '
+                    . $sama . ' untuk nomor antrean. Pakai nama dengan huruf awal lain.';
             }
         }
         if (!$err) {
