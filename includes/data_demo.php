@@ -104,6 +104,29 @@ function _demo_cocok_poli($namaPoli, $tanggalLahir, $tanggal)
     return true;
 }
 
+// Mengosongkan SEMUA tabel lalu mengisi akun demo dari database/seed_demo.sql
+// (satu-satunya sumber akun demo), ditambah jadwal dr. Siti untuk hari ini
+// agar demo bisa langsung dicoba.
+function reset_data_demo(PDO $pdo, $hariIni = null)
+{
+    $hariIni = $hariIni === null ? date('Y-m-d') : $hariIni;
+    $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+    foreach (['push_langganan', 'notifikasi', 'password_resets', 'resep', 'rekam_medis', 'reservasi', 'jadwal_dokter', 'dokter', 'pasien', 'poli', 'log_aktivitas', 'users'] as $tabel) {
+        $pdo->exec("TRUNCATE TABLE `$tabel`");
+    }
+    $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+
+    jalankan_file_sql($pdo, __DIR__ . '/../database/seed_demo.sql');
+
+    $hari  = hari_dari_tanggal($hariIni);
+    $mulai = in_array($hari, ['Senin', 'Rabu', 'Jumat'], true) ? '12:00' : '06:00';
+    $pdo->prepare(
+        "INSERT INTO jadwal_dokter (dokter_id, hari, jam_mulai, jam_selesai, kuota)
+         SELECT d.id, ?, ?, '23:59', 20 FROM dokter d
+         JOIN users u ON u.id = d.user_id WHERE u.email = 'siti.rahma@demo.klinik'"
+    )->execute([$hari, $mulai]);
+}
+
 // Menghapus semua akun @contoh.klinik beserta reservasi, rekam medis, dan
 // resepnya. Notifikasi dan langganan push ikut terhapus (ON DELETE CASCADE).
 // Mengembalikan jumlah akun yang dihapus.

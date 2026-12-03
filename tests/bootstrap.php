@@ -36,22 +36,6 @@ function test_pdo()
     return $pdo;
 }
 
-// Memecah file SQL menjadi pernyataan tunggal (baris komentar "--" dibuang).
-function jalankan_file_sql(PDO $pdo, $path)
-{
-    $baris = [];
-    foreach (preg_split('/\R/', file_get_contents($path)) as $b) {
-        if (!preg_match('/^\s*--/', $b)) {
-            $baris[] = $b;
-        }
-    }
-    foreach (explode(';', implode("\n", $baris)) as $sql) {
-        if (trim($sql) !== '') {
-            $pdo->exec($sql);
-        }
-    }
-}
-
 function test_db_baru()
 {
     $pdo = test_pdo();

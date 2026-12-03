@@ -205,9 +205,9 @@ Bagikan URL repository ini kepada pengelola server. Source code di branch
 6. Sebelum membuka akses, uji login dan hak akses setiap peran, registrasi
    pasien, reservasi, antrean, serta penyimpanan rekam medis pada lingkungan
    staging dengan data fiktif.
-7. Jangan biarkan `tools/reset_demo.php` dapat diakses dari internet. Skrip itu
-   dapat menghapus dan membuat ulang data; hapus atau blokir endpoint tersebut
-   pada deployment produksi.
+7. Jangan jalankan `php tools/reset_demo.php` di server produksi. Skrip itu
+   menghapus semua data lalu mengisi ulang akun dari `database/seed_demo.sql`;
+   hanya bisa dijalankan dari command line, tidak dari browser.
 
 Jangan gunakan aplikasi ini untuk data pasien sungguhan sebelum keamanan,
 privasi, backup/pemulihan, dan kesiapan operasionalnya ditinjau oleh pihak yang

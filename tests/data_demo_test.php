@@ -100,3 +100,25 @@ function test_hapus_hanya_data_demo_dan_isi_ulang_tidak_dobel()
     sama(0, _hitung($pdo, 'SELECT COUNT(*) FROM rekam_medis rm LEFT JOIN reservasi r ON r.id = rm.reservasi_id WHERE r.id IS NULL'), 'tidak ada rekam medis yatim');
     sama(1, _hitung($pdo, 'SELECT COUNT(*) FROM reservasi WHERE id = ?', [$d['reservasi'][1]['id']]), 'reservasi asli utuh');
 }
+
+// Reset memakai database/seed_demo.sql sebagai satu-satunya sumber akun demo,
+// ditambah jadwal dr. Siti hari ini agar demo bisa langsung dicoba.
+function test_reset_demo_mengisi_dari_seed()
+{
+    $pdo = test_pdo();
+    buat_user_uji($pdo, 'admin'); // data lama harus hilang
+    reset_data_demo($pdo, '2026-12-03'); // Kamis
+
+    $email = $pdo->query('SELECT email FROM users ORDER BY id')->fetchAll(PDO::FETCH_COLUMN);
+    sama(8, count($email), '8 akun dari seed');
+    sama('superadmin@demo.klinik', $email[0], 'akun pertama dari seed');
+    $hash = $pdo->query("SELECT password FROM users WHERE email = 'pasien@demo.klinik'")->fetchColumn();
+    cek(password_verify('Demo@12345', $hash), 'password demo');
+    sama('2', (string) $pdo->query('SELECT COUNT(*) FROM pasien')->fetchColumn(), '2 pasien');
+    $kamis = $pdo->query(
+        "SELECT u.email, j.jam_mulai FROM jadwal_dokter j JOIN dokter d ON d.id = j.dokter_id
+         JOIN users u ON u.id = d.user_id WHERE j.hari = 'Kamis'"
+    )->fetchAll();
+    sama([['email' => 'siti.rahma@demo.klinik', 'jam_mulai' => '06:00:00']], $kamis, 'jadwal hari ini untuk dr. Siti');
+    sama('13', (string) $pdo->query('SELECT COUNT(*) FROM jadwal_dokter')->fetchColumn(), '12 jadwal seed + 1 hari ini');
+}

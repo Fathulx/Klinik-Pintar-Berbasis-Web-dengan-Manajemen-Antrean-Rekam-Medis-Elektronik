@@ -155,3 +155,19 @@ function sesi_masih_sah(array $sesi, $hashDb)
 {
     return isset($sesi['sidik']) && hash_equals($sesi['sidik'], sidik_password($hashDb));
 }
+
+// Memecah file SQL menjadi pernyataan tunggal (baris komentar "--" dibuang).
+function jalankan_file_sql(PDO $pdo, $path)
+{
+    $baris = [];
+    foreach (preg_split('/\R/', file_get_contents($path)) as $b) {
+        if (!preg_match('/^\s*--/', $b)) {
+            $baris[] = $b;
+        }
+    }
+    foreach (explode(';', implode("\n", $baris)) as $sql) {
+        if (trim($sql) !== '') {
+            $pdo->exec($sql);
+        }
+    }
+}
