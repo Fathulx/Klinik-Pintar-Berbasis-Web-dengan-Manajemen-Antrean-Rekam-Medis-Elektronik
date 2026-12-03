@@ -34,13 +34,13 @@ body {
 
 a {
   text-underline-offset: 3px;
-  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease;
 }
 
 button {
   min-height: 2.35rem;
   border-radius: 0.75rem;
-  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
 button:not([class*="bg-"]):not(:disabled) {
@@ -77,7 +77,7 @@ button[class~="underline"] {
   text-decoration: none;
   vertical-align: middle;
   cursor: pointer;
-  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .action-button:hover,
@@ -183,7 +183,6 @@ a[class*="bg-klinik"],
 a[class*="bg-bata"] {
   -webkit-tap-highlight-color: transparent;
   transition:
-    color 160ms ease,
     background-color 160ms ease,
     border-color 160ms ease,
     box-shadow 180ms ease,
@@ -344,7 +343,6 @@ button[class*="text-bata"][aria-busy="true"]::before,
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    color 160ms ease,
     background-color 160ms ease,
     border-color 160ms ease,
     box-shadow 180ms ease,

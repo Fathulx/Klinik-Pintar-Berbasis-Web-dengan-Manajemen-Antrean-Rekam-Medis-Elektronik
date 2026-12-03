@@ -13,6 +13,8 @@
   <link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
   <link rel="apple-touch-icon" href="<?= e(url('assets/ikon-192.png')) ?>">
   <meta name="theme-color" content="#1B4F82">
+  <?php /* web punya tema gelap sendiri; Dark Reader jangan ikut mewarnai */ ?>
+  <meta name="darkreader-lock">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Klinik Pintar">
   <script>
