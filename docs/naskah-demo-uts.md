@@ -92,11 +92,23 @@ Perkiraan durasi: 10 menit demo + tanya jawab. Semua akun demo memakai password
 
 - Password disimpan dengan hash (`password_hash`), bukan teks asli.
 - Setiap formulir dilindungi token CSRF; setiap halaman memeriksa peran.
-- Akun terkunci sementara setelah beberapa kali gagal login; sesi berakhir
+- Akun terkunci 15 menit setelah 5 kali gagal login; sesi berakhir
   setelah 30 menit tanpa aktivitas.
+- Setelah password diganti, perangkat lain otomatis keluar dan berhenti
+  menerima notifikasi HP (misalnya HP yang hilang).
 - Rekam medis hanya bisa dilihat pasien pemiliknya dan dokternya; setelah
   dikunci tidak bisa diubah.
 - Reset password lewat email memakai token sekali pakai yang kedaluwarsa.
+
+## Pertanyaan soal antrean
+
+- **Dua dokter di poli yang sama, nomornya kembar?** Tidak. Nomor dihitung per
+  poli per tanggal (`U-01`, `U-02`, ...), tapi "berapa pasien lagi" tetap
+  dihitung per dokter.
+- **Dua pasien memesan kuota terakhir bersamaan?** Baris jadwal dan poli
+  dikunci saat nomor dibuat, jadi hanya satu yang berhasil.
+- **Pasien hadir tapi tidak dipanggil sampai tutup?** Esok harinya otomatis
+  ditandai tidak hadir, sehingga laporan tetap rapi.
 
 ## Bila ada masalah
 
@@ -104,7 +116,8 @@ Perkiraan durasi: 10 menit demo + tanya jawab. Semua akun demo memakai password
 | --- | --- |
 | Pasien tidak bisa memesan hari ini | Jam praktik sudah lewat. Admin tambah jadwal hari ini. |
 | Notifikasi HP tidak muncul | Cek internet, terowongan masih jalan, Focus assist mati. Pakai lonceng di aplikasi sebagai cadangan. |
-| Login gagal berkali-kali lalu terkunci | Tunggu beberapa menit, atau pakai akun demo lain. |
+| Login gagal berkali-kali lalu terkunci | Tunggu 15 menit, atau pakai akun demo lain. |
+| Warna tautan ungu atau tampilan aneh | Matikan ekstensi pewarna (misalnya Dark Reader) untuk situs ini, atau pakai Incognito. |
 | Dashboard kosong | Jalankan lagi `tools\data_demo.php isi`. |
 
 ## Sesudah presentasi

@@ -52,6 +52,22 @@ salah satu cara menjalankannya secara lokal.
    MySQL Anda memakai password atau nama pengguna berbeda, sesuaikan nilainya.
 7. Buka `http://localhost/klinik/` dan masuk menggunakan akun demo di atas.
 
+## Aturan antrean dan akun
+
+- **Nomor antrean** = huruf awal poli + nomor urut, misalnya `U-03`. Nomor
+  dihitung per poli per tanggal, jadi dua dokter di Poli Umum pada hari yang
+  sama memberi `U-01`, `U-02`, `U-03`, dan seterusnya, tanpa nomor kembar.
+  Kuota dan "berapa pasien lagi sebelum Anda" tetap dihitung per dokter.
+- **Nama poli** harus berhuruf awal berbeda (misalnya "Paru" ditolak bila
+  sudah ada "Penyakit Dalam"), karena huruf itu dipakai di nomor antrean.
+- **Dokter tidak bisa pindah poli** selama masih punya pasien hari ini atau
+  nanti; huruf nomor antreannya akan ikut berubah.
+- **Reservasi hari lalu** yang masih "menunggu" atau "hadir" otomatis ditandai
+  tidak hadir. Yang sedang diperiksa tetap diselesaikan dokter.
+- **Ganti password** (sendiri, lewat lupa password, atau direset admin):
+  perangkat lain otomatis keluar dan berhenti menerima notifikasi HP.
+- **Salah password 5 kali**: akun terkunci 15 menit.
+
 ## Pembaruan database (notifikasi & reset password)
 
 Database yang dibuat **sebelum** fitur notifikasi antrean dan reset password
