@@ -382,7 +382,8 @@ function dokter_punya_reservasi_aktif(PDO $pdo, $dokterId, $hariIni)
 
 function tandai_tidak_hadir_otomatis($pdo)
 {
-    $pdo->prepare("UPDATE reservasi SET status = 'tidak_hadir' WHERE status = 'menunggu' AND tanggal < ?")
+    // termasuk yang sudah hadir tapi tidak sempat dipanggil sampai hari berganti
+    $pdo->prepare("UPDATE reservasi SET status = 'tidak_hadir' WHERE status IN ('menunggu', 'hadir') AND tanggal < ?")
         ->execute([date('Y-m-d')]);
 }
 

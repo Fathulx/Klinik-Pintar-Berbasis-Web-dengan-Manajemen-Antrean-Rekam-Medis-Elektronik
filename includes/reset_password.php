@@ -2,6 +2,7 @@
 // Reset password pasien lewat tautan email. Hanya hash SHA-256 token yang
 // disimpan; token mentah hanya ada di email. Token berlaku 60 menit, sekali pakai.
 require_once __DIR__ . '/helper.php';
+require_once __DIR__ . '/webpush.php';
 
 define('RESET_MENIT_BERLAKU', 60);
 define('RESET_BATAS_AKUN', 3);   // permintaan per akun per 15 menit
@@ -78,6 +79,7 @@ function pakai_token_reset(PDO $pdo, $token, $passwordBaru)
         )->execute([password_hash($passwordBaru, PASSWORD_DEFAULT), $t['user_id']]);
         $pdo->prepare('UPDATE password_resets SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL')
             ->execute([$t['user_id']]);
+        cabut_push_lain($pdo, $t['user_id']);
         $pdo->commit();
         return ['ok' => true, 'pesan' => 'Password berhasil diubah.', 'user_id' => $t['user_id']];
     } catch (PDOException $ex) {

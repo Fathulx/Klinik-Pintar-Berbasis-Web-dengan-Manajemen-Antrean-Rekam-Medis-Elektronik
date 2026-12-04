@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/helper.php';
+require_once __DIR__ . '/webpush.php';
 
 define('MAKS_GAGAL', 5);
 define('DURASI_KUNCI', 900); // 15 menit
@@ -25,5 +26,6 @@ function atur_password_sementara(PDO $pdo, $userId)
         'UPDATE users SET password = ?, wajib_ganti_password = 1,
          login_gagal = 0, terkunci_hingga = NULL WHERE id = ?'
     )->execute([password_hash($sementara, PASSWORD_DEFAULT), (int) $userId]);
+    cabut_push_lain($pdo, $userId);
     return $sementara;
 }

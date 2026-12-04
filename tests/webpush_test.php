@@ -285,3 +285,23 @@ function test_tabel_push_langganan_ada()
     $st->execute([TEST_DB_NAME, 'push_langganan']);
     sama(1, (int) $st->fetchColumn(), 'tabel push_langganan');
 }
+
+// Password diganti: perangkat lain berhenti menerima notifikasi. Perangkat
+// yang dipakai mengganti boleh tetap; lewat lupa password atau reset admin
+// semua perangkat dicabut.
+function test_ganti_password_mencabut_push_perangkat_lain()
+{
+    require_once __DIR__ . '/../includes/akun.php';
+    $pdo = test_pdo();
+    $a = buat_user_uji($pdo, 'user');
+    $l = _langganan_uji();
+    $ini = 'https://fcm.googleapis.com/fcm/send/hp-ini';
+    simpan_langganan_push($pdo, $a, $ini, $l['p256dh'], $l['auth'], 'UA');
+    simpan_langganan_push($pdo, $a, 'https://fcm.googleapis.com/fcm/send/hp-hilang', $l['p256dh'], $l['auth'], 'UA');
+
+    sama(1, cabut_push_lain($pdo, $a, $ini), 'satu perangkat lain dicabut');
+    sama([$ini], array_column(langganan_push_user($pdo, $a), 'endpoint'), 'perangkat ini tetap');
+
+    atur_password_sementara($pdo, $a);
+    sama(0, count(langganan_push_user($pdo, $a)), 'reset admin mencabut semua');
+}

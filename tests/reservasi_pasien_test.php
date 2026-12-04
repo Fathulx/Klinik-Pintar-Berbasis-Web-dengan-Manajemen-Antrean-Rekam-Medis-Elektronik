@@ -42,3 +42,22 @@ function test_reservasi_hari_ini_dan_mendatang_tetap_aktif()
     sama(1, count(reservasi_pasien($pdo, $b['reservasi'][1]['pasien_id'], true, '2026-11-14')), 'mendatang');
     sama([], reservasi_pasien($pdo, $b['reservasi'][1]['pasien_id'], false, '2026-11-14'), 'belum riwayat');
 }
+
+// Pasien yang hadir tetapi tidak sempat dipanggil sampai hari berganti tidak
+// boleh terus berstatus "hadir" (laporan menghitungnya masih diproses).
+function test_hadir_dan_menunggu_hari_lalu_ditutup_otomatis()
+{
+    $pdo = test_pdo();
+    $kemarin = date('Y-m-d', strtotime('-1 day'));
+    $lama = buat_reservasi_uji($pdo, $kemarin, '08:00', ['hadir', 'menunggu', 'diperiksa']);
+    $kini = buat_reservasi_uji($pdo, date('Y-m-d'), '08:00', ['hadir']);
+
+    tandai_tidak_hadir_otomatis($pdo);
+    $status = function ($id) use ($pdo) {
+        return $pdo->query('SELECT status FROM reservasi WHERE id = ' . (int) $id)->fetchColumn();
+    };
+    sama('tidak_hadir', $status($lama['reservasi'][1]['id']), 'hadir kemarin ditutup');
+    sama('tidak_hadir', $status($lama['reservasi'][2]['id']), 'menunggu kemarin ditutup');
+    sama('diperiksa', $status($lama['reservasi'][3]['id']), 'yang sedang diperiksa diselesaikan dokter');
+    sama('hadir', $status($kini['reservasi'][1]['id']), 'hadir hari ini tetap');
+}

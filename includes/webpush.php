@@ -190,6 +190,15 @@ function hapus_langganan_push(PDO $pdo, $userId, $endpoint)
     return $st->rowCount();
 }
 
+// Dipanggil saat password diganti: perangkat lain (mis. HP yang hilang)
+// berhenti menerima notifikasi. $kecuali = perangkat yang sedang dipakai.
+function cabut_push_lain(PDO $pdo, $userId, $kecuali = null)
+{
+    $st = $pdo->prepare('DELETE FROM push_langganan WHERE user_id = ? AND endpoint_hash <> ?');
+    $st->execute([(int) $userId, $kecuali === null ? '' : hash('sha256', (string) $kecuali)]);
+    return $st->rowCount();
+}
+
 function langganan_push_user(PDO $pdo, $userId)
 {
     $st = $pdo->prepare('SELECT id, endpoint, p256dh, auth FROM push_langganan WHERE user_id = ? ORDER BY id');

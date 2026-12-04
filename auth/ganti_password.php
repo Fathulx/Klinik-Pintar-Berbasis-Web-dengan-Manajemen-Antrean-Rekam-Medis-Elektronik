@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/webpush.php';
 
 $user = require_login();
 $err  = [];
@@ -31,8 +32,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         db()->prepare('UPDATE users SET password = ?, wajib_ganti_password = 0 WHERE id = ?')
             ->execute([$hashBaru, $user['id']]);
         session_regenerate_id(true);
-        // perangkat ini tetap masuk; perangkat lain keluar sendiri
+        // perangkat ini tetap masuk dan tetap dapat notifikasi; perangkat lain keluar sendiri
         $_SESSION['user']['sidik'] = sidik_password($hashBaru);
+        cabut_push_lain(db(), $user['id'], isset($_SESSION['push_endpoint']) ? $_SESSION['push_endpoint'] : null);
         catat_log('ganti_password');
         set_flash('Password berhasil diubah.');
         // dari halaman akun kembali ke sana; setelah password sementara ke dashboard

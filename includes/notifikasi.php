@@ -120,6 +120,8 @@ function proses_notif_antrean_dekat(PDO $pdo, $tanggal, $jamSekarang, $pasienId 
             $pdo->commit();
             $dibuat++;
             // di luar transaksi: jaringan lambat tidak boleh menahan kunci baris
+            // shortcut: push dikirim sambil admin/dokter menunggu (maks. 5 detik per HP);
+            // bila banyak pasien sekaligus terasa lambat, kirim sesudah halaman dijawab.
             kirim_push_ke_user($pdo, $r['user_id'], 'Giliran Anda sudah dekat', $pesan, 'user/antrean.php');
         } catch (PDOException $ex) {
             $pdo->rollBack();
