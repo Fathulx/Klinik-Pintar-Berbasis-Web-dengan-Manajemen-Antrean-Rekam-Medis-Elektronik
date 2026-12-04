@@ -9,7 +9,6 @@ if (user_login()) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
-    $mulai = microtime(true);
     $email = strtolower(post('email'));
     $ip    = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : null;
 
@@ -33,14 +32,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
-    // Email terdaftar menunggu kirim SMTP, yang tidak terdaftar langsung selesai.
-    // Semua dibuat minimal 3 detik agar lamanya respons tidak membocorkan email.
-    // shortcut: SMTP yang lebih lama dari 3 detik masih terasa beda; kirim email sesudah respons bila perlu.
-    $sisa = 3 - (microtime(true) - $mulai);
-    if ($sisa > 0) {
-        usleep((int) ($sisa * 1000000));
-    }
-    // pesan selalu sama agar tidak bisa dipakai menebak email yang terdaftar
+    // Pesan sengaja sama untuk email terdaftar atau tidak. Lama respons tidak
+    // disamakan: form daftar sudah menjawab "Email sudah terdaftar", jadi
+    // jeda di sini hanya memperlambat tanpa melindungi apa pun.
     set_flash('Jika email terdaftar sebagai pasien, tautan reset telah dikirim. '
         . 'Untuk akun dokter atau admin, hubungi pengelola klinik.');
     redirect('auth/lupa_password.php');

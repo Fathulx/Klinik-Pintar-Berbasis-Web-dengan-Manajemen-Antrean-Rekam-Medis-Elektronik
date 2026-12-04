@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/akun.php';
+require_once __DIR__ . '/../includes/antrean.php';
 
 $user = require_role('admin');
 $pdo  = db();
@@ -53,6 +54,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (!in_array($form['poli_id'], $poliIds, true)) {
             $err['poli_id'] = 'Pilih poli.';
+        } elseif ($form['id'] > 0) {
+            $st = $pdo->prepare('SELECT poli_id FROM dokter WHERE id = ?');
+            $st->execute([$form['id']]);
+            $poliLama = (int) $st->fetchColumn();
+            if ($poliLama && $poliLama !== $form['poli_id']
+                && dokter_punya_reservasi_aktif($pdo, $form['id'], date('Y-m-d'))) {
+                $err['poli_id'] = 'Dokter ini masih punya pasien hari ini atau nanti. '
+                    . 'Poli baru bisa diganti setelah antreannya selesai.';
+            }
         }
         if (!preg_match('/^[A-Za-z0-9\/.\-]{3,40}$/', $form['no_str'])) {
             $err['no_str'] = 'Nomor STR 3 sampai 40 karakter (huruf, angka, / . -).';

@@ -368,6 +368,18 @@ function tanggal_valid($s)
         && checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
 }
 
+// Masih punya reservasi aktif pada $hariIni atau sesudahnya? Dipakai untuk
+// menolak pindah poli: huruf nomor antrean ikut poli dan bisa jadi kembar.
+function dokter_punya_reservasi_aktif(PDO $pdo, $dokterId, $hariIni)
+{
+    $st = $pdo->prepare(
+        "SELECT 1 FROM reservasi r JOIN jadwal_dokter j ON j.id = r.jadwal_id
+         WHERE j.dokter_id = ? AND r.tanggal >= ? AND r.status IN ('menunggu', 'hadir', 'diperiksa') LIMIT 1"
+    );
+    $st->execute([(int) $dokterId, $hariIni]);
+    return (bool) $st->fetchColumn();
+}
+
 function tandai_tidak_hadir_otomatis($pdo)
 {
     $pdo->prepare("UPDATE reservasi SET status = 'tidak_hadir' WHERE status = 'menunggu' AND tanggal < ?")
